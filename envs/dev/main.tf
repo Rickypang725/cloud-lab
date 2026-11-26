@@ -32,8 +32,14 @@ module "vpc" {
   admin_cidr = var.admin_cidr   # 把 root 收到的值遞進子模組
   admin_public_key_path = var.admin_public_key_path   # 把 root 收到的值遞進子模組
 }
+
 module "ecs" {
   source = "../../modules/ecs"
+  # 此時 modules/ecs 還沒有 variables.tf，無參數可傳；M2.4 起才陸續補 inputs
+}
+
+module "ecr" {
+  source = "../../modules/ecr"
 }
 
 output "ec2_app_public_ip" {
