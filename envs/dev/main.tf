@@ -32,6 +32,9 @@ module "vpc" {
   admin_cidr = var.admin_cidr   # 把 root 收到的值遞進子模組
   admin_public_key_path = var.admin_public_key_path   # 把 root 收到的值遞進子模組
 }
+module "ecs" {
+  source = "../../modules/ecs"
+}
 
 output "ec2_app_public_ip" {
   description = "SSH 目標；ssh -i ~/.ssh/cloudlab-dev ec2-user@<此 IP>"
