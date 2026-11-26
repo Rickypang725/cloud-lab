@@ -35,7 +35,11 @@ module "vpc" {
 
 module "ecs" {
   source = "../../modules/ecs"
-  # 此時 modules/ecs 還沒有 variables.tf，無參數可傳；M2.4 起才陸續補 inputs
+
+  ecr_repository_arn   = module.ecr.repository_arn
+  vpc_id_sg            = module.vpc.vpc_id
+  # vpc_endpoints_sg_id / s3_prefix_list_id 等 M2.6（vpc module 那時才有這兩個 output）
+  # 只傳跨模組依賴（root 變數）；log group 在同一模組內，policy 直接引用，不傳變數
 }
 
 module "ecr" {
