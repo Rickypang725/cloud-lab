@@ -173,7 +173,8 @@
                 "iam:ListRoles",
                 "iam:GetRole",
                 "iam:ListRolePolicies",
-                "iam:ListRoleTags"
+                "iam:ListRoleTags",
+                "iam:ListAttachedRolePolicies"
             ],
             "Resource": "*"
         },
