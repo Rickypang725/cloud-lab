@@ -332,3 +332,30 @@ resource "aws_vpc_endpoint" "logs" {
 
   tags = { Name = "cloudlab-dev-vpce-logs", Task = "m1-3" }
 }
+
+# ============================================================
+# 任務 M2.1：Public Subnet B —— ALB 強制 ≥2 AZ，這是單 AZ 紀律的唯一例外
+# ============================================================
+resource "aws_subnet" "public_b" {
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = "10.0.3.0/24"   # 地址規劃：10.0.1 public-a / 10.0.2 private-a / 10.0.3 public-b
+  availability_zone       = data.aws_availability_zones.available.names[1]  # ap-east-1b
+  map_public_ip_on_launch = false  # 只給 ALB 用、不放運算節點：關閉自動配發公網 IP（Security Hub EC2.15），
+                                 # 防未來誤放 EC2/Fargate task 進來時意外暴露
+
+  tags = {
+    Name        = "cloudlab-dev-subnet-public-b"
+    Environment = "dev"
+    ManagedBy   = "terraform"
+    Task        = "m2-1"
+    Tier        = "public"
+  }
+}
+
+# 與 public-a 共用「public 路由意圖」的那張 RT（local + 0.0.0.0/0 → IGW）——
+# 一張 RT 對應一種意圖；B 的意圖與 A 相同，不為它複製第二張表（重複狀態＝漂移風險）。
+# 也不讓它回落 default main RT（repo 紀律：不動預設表，預設封閉——落上去會安靜斷外網）。
+resource "aws_route_table_association" "public_b" {
+  subnet_id      = aws_subnet.public_b.id
+  route_table_id = aws_route_table.public.id
+}
