@@ -212,7 +212,8 @@
                 "elasticloadbalancing:DescribeLoadBalancerAttributes",
                 "elasticloadbalancing:DescribeListeners",
                 "elasticloadbalancing:DescribeListenerAttributes",
-                "elasticloadbalancing:DescribeTags"
+                "elasticloadbalancing:DescribeTags",
+                "ec2:GetSecurityGroupsForVpc"
             ],
             "Resource": "*"
         },
@@ -226,7 +227,8 @@
                 "elasticloadbalancing:RemoveTags",
                 "elasticloadbalancing:CreateListener",
                 "elasticloadbalancing:DeleteListener",
-                "elasticloadbalancing:ModifyListener"
+                "elasticloadbalancing:ModifyListener",
+                "elasticloadbalancing:ModifyLoadBalancerAttributes"
             ],
             "Resource": [
                 "arn:aws:elasticloadbalancing:ap-east-1:433269483086:loadbalancer/app/cloudlab-dev-*/*",
