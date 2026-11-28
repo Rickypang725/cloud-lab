@@ -46,6 +46,16 @@ module "ecr" {
   source = "../../modules/ecr"
 }
 
+module "alb" {
+  source = "../../modules/alb"
+
+  vpc_id             = module.vpc.vpc_id
+  public_subnet_a_id = module.vpc.public_subnet_a_id
+  public_subnet_b_id = module.vpc.public_subnet_b_id
+  admin_cidr         = var.admin_cidr
+  fargate_tasks_sg_id = module.ecs.fargate_tasks_sg_id
+}
+
 output "ec2_app_public_ip" {
   description = "SSH 目標；ssh -i ~/.ssh/cloudlab-dev ec2-user@<此 IP>"
   value       = module.vpc.ec2_app_public_ip   # 把子模組的輸出轉出口到 root
