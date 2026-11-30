@@ -127,6 +127,125 @@
             "Effect": "Allow",
             "Action": "ec2:Describe*",
             "Resource": "*"
+        },
+        {
+            "Sid": "M2EcrLogsRead",
+            "Effect": "Allow",
+            "Action": [
+                "ecr:DescribeRepositories",
+                "ecr:GetLifecyclePolicy",
+                "ecr:ListTagsForResource",
+                "logs:DescribeLogGroups",
+                "logs:ListTagsForResource"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "M2EcrScoped",
+            "Effect": "Allow",
+            "Action": [
+                "ecr:CreateRepository",
+                "ecr:DeleteRepository",
+                "ecr:PutLifecyclePolicy",
+                "ecr:TagResource",
+                "ecr:UntagResource",
+                "ecr:DeleteLifecyclePolicy"
+            ],
+            "Resource": "arn:aws:ecr:ap-east-1:433269483086:repository/cloudlab-dev-*"
+        },
+        {
+            "Sid": "M2LogsScoped",
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogGroup",
+                "logs:DeleteLogGroup",
+                "logs:PutRetentionPolicy",
+                "logs:TagResource",
+                "logs:UntagResource"
+            ],
+            "Resource": "arn:aws:logs:ap-east-1:433269483086:log-group:/ecs/cloudlab-dev*"
+        },
+        {
+            "Sid": "M2EcsIamReadList",
+            "Effect": "Allow",
+            "Action": [
+                "ecs:DescribeClusters",
+                "ecs:ListClusters",
+                "iam:ListRoles",
+                "iam:GetRole",
+                "iam:ListRolePolicies",
+                "iam:ListRoleTags",
+                "iam:ListAttachedRolePolicies"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "M2EcsClusterScoped",
+            "Effect": "Allow",
+            "Action": [
+                "ecs:CreateCluster",
+                "ecs:DeleteCluster",
+                "ecs:UpdateClusterSettings",
+                "ecs:TagResource",
+                "ecs:UntagResource"
+            ],
+            "Resource": "arn:aws:ecs:ap-east-1:433269483086:cluster/cloudlab-dev*"
+        },
+        {
+            "Sid": "M2IamRoleScoped",
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateRole",
+                "iam:DeleteRole",
+                "iam:TagRole",
+                "iam:UntagRole",
+                "iam:PutRolePolicy",
+                "iam:DeleteRolePolicy",
+                "iam:GetRolePolicy"
+            ],
+            "Resource": "arn:aws:iam::433269483086:role/cloudlab-dev-*"
+        },
+        {
+            "Sid": "M2ElbRead",
+            "Effect": "Allow",
+            "Action": [
+                "elasticloadbalancing:DescribeLoadBalancers",
+                "elasticloadbalancing:DescribeLoadBalancerAttributes",
+                "elasticloadbalancing:DescribeListeners",
+                "elasticloadbalancing:DescribeListenerAttributes",
+                "elasticloadbalancing:DescribeTags",
+                "ec2:GetSecurityGroupsForVpc"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "M2ElbScoped",
+            "Effect": "Allow",
+            "Action": [
+                "elasticloadbalancing:CreateLoadBalancer",
+                "elasticloadbalancing:DeleteLoadBalancer",
+                "elasticloadbalancing:AddTags",
+                "elasticloadbalancing:RemoveTags",
+                "elasticloadbalancing:CreateListener",
+                "elasticloadbalancing:DeleteListener",
+                "elasticloadbalancing:ModifyListener",
+                "elasticloadbalancing:ModifyLoadBalancerAttributes"
+            ],
+            "Resource": [
+                "arn:aws:elasticloadbalancing:ap-east-1:433269483086:loadbalancer/app/cloudlab-dev-*/*",
+                "arn:aws:elasticloadbalancing:ap-east-1:433269483086:listener/app/cloudlab-dev-*/*"
+            ]
+        },
+        {
+            "Sid": "M2ElbServiceLinkedRole",
+            "Effect": "Allow",
+            "Action": "iam:CreateServiceLinkedRole",
+            "Resource": "*",
+            "Condition": {
+                "StringEquals": {
+                    "iam:AWSServiceName": "elasticloadbalancing.amazonaws.com"
+                }
+            }
         }
     ]
 }

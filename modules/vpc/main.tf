@@ -280,8 +280,10 @@ resource "aws_security_group_rule" "endpoints_ingress" {
   protocol          = "tcp"
   from_port         = 443
   to_port           = 443
-  cidr_blocks       = [var.cidr_block]   # 遞進 root 的 10.0.0.0/16；M2 可換成 SG-to-SG
-  description       = "HTTPS from within VPC"
+  # M1.3 用 cidr_blocks = [var.cidr_block]（整個 VPC 都能打 endpoint）
+  # M2.6 收窄為 SG-to-SG：只有 fargate tasks SG 的成員能打 endpoint —— 零信任的「默認拒絕＋顯式放行」落到實處
+  source_security_group_id = var.fargate_tasks_sg_id
+  description       = "HTTPS from within Fargate tasks SG (VPC internal) only"
 }
 
 # ============================================================
@@ -331,4 +333,39 @@ resource "aws_vpc_endpoint" "logs" {
   private_dns_enabled = true
 
   tags = { Name = "cloudlab-dev-vpce-logs", Task = "m1-3" }
+}
+
+# ============================================================
+# 任務 M2.1：Public Subnet B —— ALB 強制 ≥2 AZ，這是單 AZ 紀律的唯一例外
+# ============================================================
+resource "aws_subnet" "public_b" {
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = "10.0.3.0/24"   # 地址規劃：10.0.1 public-a / 10.0.2 private-a / 10.0.3 public-b
+  availability_zone       = data.aws_availability_zones.available.names[1]  # ap-east-1b
+  map_public_ip_on_launch = false  # 只給 ALB 用、不放運算節點：關閉自動配發公網 IP（Security Hub EC2.15），
+                                 # 防未來誤放 EC2/Fargate task 進來時意外暴露
+
+  tags = {
+    Name        = "cloudlab-dev-subnet-public-b"
+    Environment = "dev"
+    ManagedBy   = "terraform"
+    Task        = "m2-1"
+    Tier        = "public"
+  }
+}
+
+# 與 public-a 共用「public 路由意圖」的那張 RT（local + 0.0.0.0/0 → IGW）——
+# 一張 RT 對應一種意圖；B 的意圖與 A 相同，不為它複製第二張表（重複狀態＝漂移風險）。
+# 也不讓它回落 default main RT（repo 紀律：不動預設表，預設封閉——落上去會安靜斷外網）。
+resource "aws_route_table_association" "public_b" {
+  subnet_id      = aws_subnet.public_b.id
+  route_table_id = aws_route_table.public.id
+}
+
+# ============================================================
+# 任務 M2.6b：S3 Prefix List ID —— 讓 Fargate Tasks SG 能引用 S3 Gateway Endpoint
+# ============================================================
+data "aws_region" "current" {}   # data source 不跨 module：ecs 那份（M2.4b）是 module.ecs 的私有命名空間，vpc 要自己的
+data "aws_prefix_list" "s3" {
+  name = "com.amazonaws.${data.aws_region.current.name}.s3"   # 找 region 的 S3 gateway endpoint prefix list id
 }
