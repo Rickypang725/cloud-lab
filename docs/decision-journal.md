@@ -138,3 +138,13 @@ ECR×2＋Logs interface endpoints 建成並驗收（三個 hostname 私網解析
 - 事實：兩個 inline egress block（同 tcp/443）在 AWS 側存為一個 IpPermission，UserIdGroupPairs 與 PrefixListIds 並列、各自 description 保留；table 輸出只有一行
 - 教訓：AI 預期「兩條規則＝兩行」是按授權呼叫想像儲存模型，被實測修正；驗收 SG 規則用 `--output json` 看 source 列表，不數 table 行數
 - ★★★★ 承認並當場修正 AI 錯誤預期的實例；describe 輸出解讀的深度體現
+
+**#2026-11-30e 跨 repo 契約顯式化：pf_ outputs 是機器可讀接口清單*
+Choice：平台提供給 Repo 2 M2b 的一切（ECR repo URL、cluster ARN、execution role、ALB DNS、listener ARN、SG id、private subnet）用 7 個 pf_* root outputs 寫死，Repo 2 用 data source by tag 現查
+附帶判定：ec2_app_public_ip／alb_dns_name 不移除——pf_ 前綴＝Repo 2 契約層，非 pf_＝平台運維層，職責已分，移除反而增加日常查詢成本
+★★★★ 「跨 repo 的接口設計思維」：契約不是文件，是 terraform 裡的 output
+
+#2026-11-30f 可重現性第二次驗證：全毀重建帶著 M2 全套資源
+事實：M1.4 首演後，M2.7 帶著 9 個 M2 新資源再跑一次——state 數對上銷毀前基準、4 endpoints／ALB active／cluster ACTIVE／curl 503 四連綠
+脈絡：與 11-28e 的「partial apply 恢復」互補——一個證明「壞了能恢復」，一個證明「毀了能重建」，IaC 的兩個可信度支柱各有一次完整證據
+★★★★★
