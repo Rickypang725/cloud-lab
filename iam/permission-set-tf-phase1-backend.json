@@ -148,7 +148,8 @@
                 "ecr:DeleteRepository",
                 "ecr:PutLifecyclePolicy",
                 "ecr:TagResource",
-                "ecr:UntagResource"
+                "ecr:UntagResource",
+                "ecr:DeleteLifecyclePolicy"
             ],
             "Resource": "arn:aws:ecr:ap-east-1:433269483086:repository/cloudlab-dev-*"
         },
