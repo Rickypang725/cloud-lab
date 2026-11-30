@@ -58,8 +58,3 @@ module "alb" {
   admin_cidr         = var.admin_cidr
   fargate_tasks_sg_id = module.ecs.fargate_tasks_sg_id
 }
-
-output "ec2_app_public_ip" {
-  description = "SSH 目標；ssh -i ~/.ssh/cloudlab-dev ec2-user@<此 IP>"
-  value       = module.vpc.ec2_app_public_ip   # 把子模組的輸出轉出口到 root
-}
