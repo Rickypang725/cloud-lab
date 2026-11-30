@@ -31,6 +31,7 @@ module "vpc" {
   }
   admin_cidr = var.admin_cidr   # 把 root 收到的值遞進子模組
   admin_public_key_path = var.admin_public_key_path   # 把 root 收到的值遞進子模組
+  fargate_tasks_sg_id = module.ecs.fargate_tasks_sg_id
 }
 
 module "ecs" {
@@ -38,8 +39,10 @@ module "ecs" {
 
   ecr_repository_arn   = module.ecr.repository_arn
   vpc_id_sg            = module.vpc.vpc_id
-  # vpc_endpoints_sg_id / s3_prefix_list_id 等 M2.6（vpc module 那時才有這兩個 output）
+  # M2.6 —— vpc_endpoints_sg_id / s3_prefix_list_id（vpc module 那時才有這兩個 output）
   # 只傳跨模組依賴（root 變數）；log group 在同一模組內，policy 直接引用，不傳變數
+  vpc_endpoints_sg_id  = module.vpc.vpc_endpoints_sg_id
+  s3_prefix_list_id    = module.vpc.s3_prefix_list_id
 }
 
 module "ecr" {

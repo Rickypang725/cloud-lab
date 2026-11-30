@@ -280,8 +280,10 @@ resource "aws_security_group_rule" "endpoints_ingress" {
   protocol          = "tcp"
   from_port         = 443
   to_port           = 443
-  cidr_blocks       = [var.cidr_block]   # 遞進 root 的 10.0.0.0/16；M2 可換成 SG-to-SG
-  description       = "HTTPS from within VPC"
+  # M1.3 用 cidr_blocks = [var.cidr_block]（整個 VPC 都能打 endpoint）
+  # M2.6 收窄為 SG-to-SG：只有 fargate tasks SG 的成員能打 endpoint —— 零信任的「默認拒絕＋顯式放行」落到實處
+  source_security_group_id = var.fargate_tasks_sg_id
+  description       = "HTTPS from within Fargate tasks SG (VPC internal) only"
 }
 
 # ============================================================
@@ -358,4 +360,12 @@ resource "aws_subnet" "public_b" {
 resource "aws_route_table_association" "public_b" {
   subnet_id      = aws_subnet.public_b.id
   route_table_id = aws_route_table.public.id
+}
+
+# ============================================================
+# 任務 M2.6b：S3 Prefix List ID —— 讓 Fargate Tasks SG 能引用 S3 Gateway Endpoint
+# ============================================================
+data "aws_region" "current" {}   # data source 不跨 module：ecs 那份（M2.4b）是 module.ecs 的私有命名空間，vpc 要自己的
+data "aws_prefix_list" "s3" {
+  name = "com.amazonaws.${data.aws_region.current.name}.s3"   # 找 region 的 S3 gateway endpoint prefix list id
 }

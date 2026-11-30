@@ -27,3 +27,4 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+variable "fargate_tasks_sg_id" { type = string }   # M2.6a：endpoint ingress SG-to-SG 的來源 SG

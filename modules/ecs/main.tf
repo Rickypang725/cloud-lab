@@ -134,7 +134,26 @@ resource "aws_security_group" "fargate_tasks" {
   name        = "cloudlab-dev-sg-fargate-tasks"
   description = "Fargate tasks SG - attached by app repo (repo 2) task definition"
   vpc_id      = var.vpc_id_sg
-  egress      = []
+
+  # 出站顯式化（取代 M2.4c 的 egress = []）：
+  # ① HTTPS → VPC endpoint SG：interface endpoints（ECR api/dkr、logs）是 ENI，可被 SG 引用。
+  # ② HTTPS → S3 prefix list：gateway endpoint 沒有 ENI，SG 引用不到，只能用 prefix list
+  #    放行目的 IP 段 —— 這是 M1.3「映像層走 S3」註解在 SG 層的下半場。
+  egress {
+    protocol        = "tcp"
+    from_port       = 443
+    to_port         = 443
+    security_groups = [var.vpc_endpoints_sg_id]
+    description     = "HTTPS to VPC interface endpoints (ECR api/dkr, logs)"
+  }
+  
+  egress {
+    protocol        = "tcp"
+    from_port       = 443
+    to_port         = 443
+    prefix_list_ids = [var.s3_prefix_list_id]
+    description     = "HTTPS to S3 via gateway endpoint (ECR image layers)"
+  }
 
   tags = {
     Name   = "cloudlab-dev-sg-fargate-tasks"
