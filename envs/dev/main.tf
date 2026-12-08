@@ -3,9 +3,9 @@ terraform {
 
   backend "s3" {
     bucket       = "tf-state-433269483086"
-    key          = "envs/dev/vpc.tfstate"  # 依模組分路徑，與 bootstrap state 隔離
+    key          = "envs/dev/vpc.tfstate" # 依模組分路徑，與 bootstrap state 隔離
     region       = "ap-east-1"
-    use_lockfile = true                    # Phase 1 建置的鎖定機制
+    use_lockfile = true # Phase 1 建置的鎖定機制
   }
 
   required_providers {
@@ -29,20 +29,21 @@ module "vpc" {
     Environment = "dev"
     ManagedBy   = "terraform"
   }
-  admin_cidr = var.admin_cidr   # 把 root 收到的值遞進子模組
-  admin_public_key_path = var.admin_public_key_path   # 把 root 收到的值遞進子模組
-  fargate_tasks_sg_id = module.ecs.fargate_tasks_sg_id
+  admin_cidr            = var.admin_cidr            # 把 root 收到的值遞進子模組
+  admin_public_key_path = var.admin_public_key_path # 把 root 收到的值遞進子模組
+  fargate_tasks_sg_id   = module.ecs.fargate_tasks_sg_id
 }
 
 module "ecs" {
   source = "../../modules/ecs"
 
-  ecr_repository_arn   = module.ecr.repository_arn
-  vpc_id_sg            = module.vpc.vpc_id
+  ecr_repository_arn = module.ecr.repository_arn
+  vpc_id_sg          = module.vpc.vpc_id
   # M2.6 —— vpc_endpoints_sg_id / s3_prefix_list_id（vpc module 那時才有這兩個 output）
   # 只傳跨模組依賴（root 變數）；log group 在同一模組內，policy 直接引用，不傳變數
-  vpc_endpoints_sg_id  = module.vpc.vpc_endpoints_sg_id
-  s3_prefix_list_id    = module.vpc.s3_prefix_list_id
+  vpc_endpoints_sg_id = module.vpc.vpc_endpoints_sg_id
+  s3_prefix_list_id   = module.vpc.s3_prefix_list_id
+  alb_sg_id           = module.alb.alb_sg_id
 }
 
 module "ecr" {
@@ -52,9 +53,9 @@ module "ecr" {
 module "alb" {
   source = "../../modules/alb"
 
-  vpc_id             = module.vpc.vpc_id
-  public_subnet_a_id = module.vpc.public_subnet_a_id
-  public_subnet_b_id = module.vpc.public_subnet_b_id
-  admin_cidr         = var.admin_cidr
+  vpc_id              = module.vpc.vpc_id
+  public_subnet_a_id  = module.vpc.public_subnet_a_id
+  public_subnet_b_id  = module.vpc.public_subnet_b_id
+  admin_cidr          = var.admin_cidr
   fargate_tasks_sg_id = module.ecs.fargate_tasks_sg_id
 }

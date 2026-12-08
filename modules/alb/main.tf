@@ -15,21 +15,21 @@ resource "aws_security_group" "alb" {
     protocol    = "tcp"
     from_port   = 80
     to_port     = 80
-    cidr_blocks = [var.admin_cidr]   # /32 白名單，與 SSH 同規則
+    cidr_blocks = [var.admin_cidr] # /32 白名單，與 SSH 同規則
     description = "HTTP from admin IP"
   }
   # 出站 SG-to-SG 到 fargate tasks SG（M2.4c 已建）——不對全網際網路開放。
   # port 先放 80–65535：task 監聽 port 是 Repo 2 的知識；M2b 定案後收窄成單一 port（獨立 commit）。
   # 不用 0–65535/-1：避開特權埠與非 TCP，最小驚訝原則。
-    egress {
-        protocol        = "tcp"
-        from_port       = 80
-        to_port         = 65535
-        security_groups = [var.fargate_tasks_sg_id]
-        description     = "ALB to fargate tasks SG (app port pinned in M2b)"
-    }
-    
-    tags = {
+  egress {
+    protocol        = "tcp"
+    from_port       = 8080
+    to_port         = 8080
+    security_groups = [var.fargate_tasks_sg_id]
+    description     = "ALB to fargate tasks on app port 8080"
+  }
+
+  tags = {
     Name        = "cloudlab-dev-sg-alb"
     Environment = "dev"
     ManagedBy   = "terraform"
@@ -42,12 +42,12 @@ resource "aws_security_group" "alb" {
 # 任務 M2.5b：Application Load Balancer
 # ============================================================
 resource "aws_lb" "app" {
-  name               = "cloudlab-dev-alb"
-  load_balancer_type = "application"
-  internal           = false
-  subnets            = [var.public_subnet_a_id, var.public_subnet_b_id]  # ≥2 AZ 硬性門檻
-  security_groups    = [aws_security_group.alb.id]
-  drop_invalid_header_fields = true   # HTTP desync 防線（AWS Security Hub ELB.4）；惡意 header 直接 drop
+  name                       = "cloudlab-dev-alb"
+  load_balancer_type         = "application"
+  internal                   = false
+  subnets                    = [var.public_subnet_a_id, var.public_subnet_b_id] # ≥2 AZ 硬性門檻
+  security_groups            = [aws_security_group.alb.id]
+  drop_invalid_header_fields = true # HTTP desync 防線（AWS Security Hub ELB.4）；惡意 header 直接 drop
 
   # 刻意不開 access_logs（要 S3 bucket＋請求計費；audit 需求真出現時再加，屆時獨立 commit）
   tags = {

@@ -135,28 +135,41 @@ resource "aws_security_group" "fargate_tasks" {
   description = "Fargate tasks SG - attached by app repo (repo 2) task definition"
   vpc_id      = var.vpc_id_sg
 
-  # 出站顯式化（取代 M2.4c 的 egress = []）：
-  # ① HTTPS → VPC endpoint SG：interface endpoints（ECR api/dkr、logs）是 ENI，可被 SG 引用。
-  # ② HTTPS → S3 prefix list：gateway endpoint 沒有 ENI，SG 引用不到，只能用 prefix list
-  #    放行目的 IP 段 —— 這是 M1.3「映像層走 S3」註解在 SG 層的下半場。
-  egress {
-    protocol        = "tcp"
-    from_port       = 443
-    to_port         = 443
-    security_groups = [var.vpc_endpoints_sg_id]
-    description     = "HTTPS to VPC interface endpoints (ECR api/dkr, logs)"
-  }
-  
-  egress {
-    protocol        = "tcp"
-    from_port       = 443
-    to_port         = 443
-    prefix_list_ids = [var.s3_prefix_list_id]
-    description     = "HTTPS to S3 via gateway endpoint (ECR image layers)"
-  }
-
   tags = {
     Name   = "cloudlab-dev-sg-fargate-tasks"
     UsedBy = "repo2-m2b"
   }
+}
+
+# ============================================================
+# 任務 M2.8：fargate SG 全部改 standalone rules——允許與 ALB SG 雙向引用
+# ============================================================
+resource "aws_security_group_rule" "fargate_ingress_alb" {
+  type                     = "ingress"
+  security_group_id        = aws_security_group.fargate_tasks.id
+  protocol                 = "tcp"
+  from_port                = 8080
+  to_port                  = 8080
+  source_security_group_id = var.alb_sg_id
+  description              = "HTTP 8080 from ALB SG only"
+}
+
+resource "aws_security_group_rule" "fargate_egress_endpoints" {
+  type                     = "egress"
+  security_group_id        = aws_security_group.fargate_tasks.id
+  protocol                 = "tcp"
+  from_port                = 443
+  to_port                  = 443
+  source_security_group_id = var.vpc_endpoints_sg_id
+  description              = "HTTPS to VPC interface endpoints (ECR api/dkr, logs)"
+}
+
+resource "aws_security_group_rule" "fargate_egress_s3" {
+  type              = "egress"
+  security_group_id = aws_security_group.fargate_tasks.id
+  protocol          = "tcp"
+  from_port         = 443
+  to_port           = 443
+  prefix_list_ids   = [var.s3_prefix_list_id]
+  description       = "HTTPS to S3 via gateway endpoint (ECR image layers)"
 }
