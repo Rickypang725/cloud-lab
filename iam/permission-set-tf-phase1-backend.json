@@ -246,6 +246,123 @@
                     "iam:AWSServiceName": "elasticloadbalancing.amazonaws.com"
                 }
             }
+        },
+        {
+            "Sid": "M2bRead",
+            "Effect": "Allow",
+            "Action": [
+                "ecs:DescribeServices",
+                "ecs:DescribeTaskDefinition",
+                "ecs:DescribeTasks",
+                "ecs:ListServices",
+                "ecs:ListTasks",
+                "ecs:ListTaskDefinitions",
+                "ecs:ListTagsForResource",
+                "elasticloadbalancing:DescribeTargetGroups",
+                "elasticloadbalancing:DescribeTargetGroupAttributes",
+                "elasticloadbalancing:DescribeTargetHealth",
+                "elasticloadbalancing:DescribeRules",
+                "ecr:DescribeImages",
+                "ecr:ListImages",
+                "logs:DescribeLogStreams",
+                "logs:GetLogEvents",
+                "logs:FilterLogEvents"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "M2bEcrAuth",
+            "Effect": "Allow",
+            "Action": "ecr:GetAuthorizationToken",
+            "Resource": "*"
+        },
+        {
+            "Sid": "M2bEcrPushScoped",
+            "Effect": "Allow",
+            "Action": [
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:CompleteLayerUpload",
+                "ecr:InitiateLayerUpload",
+                "ecr:PutImage",
+                "ecr:UploadLayerPart"
+            ],
+            "Resource": "arn:aws:ecr:ap-east-1:433269483086:repository/cloudlab-dev-*"
+        },
+        {
+            "Sid": "M2bPassExecutionRole",
+            "Effect": "Allow",
+            "Action": "iam:PassRole",
+            "Resource": "arn:aws:iam::433269483086:role/cloudlab-dev-ecs-execution",
+            "Condition": {
+                "StringEquals": {
+                    "iam:PassedToService": "ecs-tasks.amazonaws.com"
+                }
+            }
+        },
+        {
+            "Sid": "M2bEcsTaskDefRegister",
+            "Effect": "Allow",
+            "Action": "ecs:RegisterTaskDefinition",
+            "Resource": "*"
+        },
+        {
+            "Sid": "M2bEcsTaskDefScoped",
+            "Effect": "Allow",
+            "Action": [
+                "ecs:DeregisterTaskDefinition",
+                "ecs:TagResource",
+                "ecs:UntagResource"
+            ],
+            "Resource": [
+                "arn:aws:ecs:ap-east-1:433269483086:task-definition/pf-dev-*",
+                "arn:aws:ecs:ap-east-1:433269483086:task-definition/pf-dev-*:*"
+            ]
+        },
+        {
+            "Sid": "M2bEcsServiceScoped",
+            "Effect": "Allow",
+            "Action": [
+                "ecs:CreateService",
+                "ecs:DeleteService",
+                "ecs:UpdateService",
+                "ecs:TagResource",
+                "ecs:UntagResource"
+            ],
+            "Resource": [
+                "arn:aws:ecs:ap-east-1:433269483086:service/cloudlab-dev/pf-dev-*",
+                "arn:aws:ecs:ap-east-1:433269483086:cluster/cloudlab-dev"
+            ]
+        },
+        {
+            "Sid": "M2bElbScoped",
+            "Effect": "Allow",
+            "Action": [
+                "elasticloadbalancing:CreateTargetGroup",
+                "elasticloadbalancing:DeleteTargetGroup",
+                "elasticloadbalancing:ModifyTargetGroup",
+                "elasticloadbalancing:ModifyTargetGroupAttributes",
+                "elasticloadbalancing:CreateRule",
+                "elasticloadbalancing:DeleteRule",
+                "elasticloadbalancing:ModifyRule",
+                "elasticloadbalancing:AddTags",
+                "elasticloadbalancing:RemoveTags"
+            ],
+            "Resource": [
+                "arn:aws:elasticloadbalancing:ap-east-1:433269483086:targetgroup/pf-dev-*/*",
+                "arn:aws:elasticloadbalancing:ap-east-1:433269483086:listener-rule/app/cloudlab-dev-*/*/*",
+                "arn:aws:elasticloadbalancing:ap-east-1:433269483086:listener/app/cloudlab-dev-*/*"
+            ]
+        },
+        {
+            "Sid": "M2bEcsServiceLinkedRole",
+            "Effect": "Allow",
+            "Action": "iam:CreateServiceLinkedRole",
+            "Resource": "*",
+            "Condition": {
+                "StringEquals": {
+                    "iam:AWSServiceName": "ecs.amazonaws.com"
+                }
+            }
         }
     ]
 }
