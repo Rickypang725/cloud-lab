@@ -175,7 +175,8 @@
                 "iam:GetRole",
                 "iam:ListRolePolicies",
                 "iam:ListRoleTags",
-                "iam:ListAttachedRolePolicies"
+                "iam:ListAttachedRolePolicies",
+                "iam:ListInstanceProfilesForRole"
             ],
             "Resource": "*"
         },
