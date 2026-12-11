@@ -308,14 +308,22 @@
             "Resource": "*"
         },
         {
+            "Sid": "M2bEcsTaskDefDeregister",
+            "Effect": "Allow",
+            "Action": "ecs:DeregisterTaskDefinition",
+            "Resource": "*"
+        },
+        {
             "Sid": "M2bEcsTaskDefScoped",
             "Effect": "Allow",
             "Action": [
-                "ecs:DeregisterTaskDefinition",
                 "ecs:TagResource",
                 "ecs:UntagResource"
             ],
-            "Resource": "*"
+            "Resource": [
+                "arn:aws:ecs:ap-east-1:433269483086:task-definition/pf-dev-*",
+                "arn:aws:ecs:ap-east-1:433269483086:task-definition/pf-dev-*:*"
+            ]
         },
         {
             "Sid": "M2bEcsServiceScoped",
