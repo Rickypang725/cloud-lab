@@ -370,6 +370,28 @@
                     "iam:AWSServiceName": "ecs.amazonaws.com"
                 }
             }
+        },
+        {
+            "Sid": "M3GitHubOidcProviderScoped",
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateOpenIDConnectProvider",
+                "iam:GetOpenIDConnectProvider",
+                "iam:DeleteOpenIDConnectProvider",
+                "iam:TagOpenIDConnectProvider",
+                "iam:UntagOpenIDConnectProvider",
+                "iam:ListOpenIDConnectProviderTags",
+                "iam:AddClientIDToOpenIDConnectProvider",
+                "iam:RemoveClientIDFromOpenIDConnectProvider",
+                "iam:UpdateOpenIDConnectProviderThumbprint"
+            ],
+            "Resource": "arn:aws:iam::433269483086:oidc-provider/token.actions.githubusercontent.com"
+        },
+        {
+            "Sid": "M3GitHubOidcProviderList",
+            "Effect": "Allow",
+            "Action": "iam:ListOpenIDConnectProviders",
+            "Resource": "*"
         }
     ]
 }
