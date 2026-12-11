@@ -315,10 +315,7 @@
                 "ecs:TagResource",
                 "ecs:UntagResource"
             ],
-            "Resource": [
-                "arn:aws:ecs:ap-east-1:433269483086:task-definition/pf-dev-*",
-                "arn:aws:ecs:ap-east-1:433269483086:task-definition/pf-dev-*:*"
-            ]
+            "Resource": "*"
         },
         {
             "Sid": "M2bEcsServiceScoped",
